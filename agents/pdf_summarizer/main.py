@@ -20,6 +20,7 @@ from config import REFERENCE_ROOT, TARGET_FOLDERS, JSON_PATH, MARKDOWN_DIR
 from agents.pdf_summarizer.extractor import extract_one
 from agents.pdf_summarizer.summarizer import summarize_paper
 from agents.pdf_summarizer.markdown_gen import generate_markdown
+from agents.pdf_summarizer.quote_check import check_excerpts
 
 
 # ── 이력 관리 ─────────────────────────────────────────────────────────
@@ -75,7 +76,14 @@ def process_pdf(pdf_path: Path, history: dict, force: bool = False):
     print("  🤖 Claude 분석 중...")
     summary = summarize_paper(paper)
 
-    # 3. MD 파일 생성
+    # 3. 인용문 원문 자동 대조 (모델 출력을 그대로 믿지 않음)
+    checked = check_excerpts(summary.get("excerpts", []), paper.get("page_texts", []))
+    summary["excerpts"] = checked
+    if checked:
+        n_ok = sum(r["status"] == "ok" for r in checked)
+        print(f"  🔎 인용 대조: {len(checked)}건 중 {n_ok}건 일치")
+
+    # 4. MD 파일 생성
     result = generate_markdown(summary, paper)
 
     if result:

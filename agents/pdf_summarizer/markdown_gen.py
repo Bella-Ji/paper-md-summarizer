@@ -43,9 +43,21 @@ def _to_bullets(value) -> str:
 
 
 def _to_quotes(value) -> str:
-    if isinstance(value, list):
-        return "\n\n".join(f'> "{item}"' for item in value if item)
-    return f'> "{value}"' if value else ""
+    """인용문 목록을 인용 블록으로. quote_check 결과(dict)면 대조 결과를 붙인다."""
+    from agents.pdf_summarizer.quote_check import format_note
+
+    if not isinstance(value, list):
+        value = [value] if value else []
+    blocks = []
+    for item in value:
+        if isinstance(item, dict):
+            blocks.append(f'> "{item["text"]}" {format_note(item)}')
+        elif item:
+            blocks.append(f'> "{item}"')
+    if value and all(isinstance(i, dict) for i in value):
+        n_ok = sum(i["status"] == "ok" for i in value)
+        blocks.insert(0, f"*자동 대조 {date.today().isoformat()}: {len(value)}건 중 {n_ok}건 일치. 쪽은 PDF 쪽이며 학술지 쪽수와 다를 수 있음.*")
+    return "\n\n".join(blocks)
 
 
 def generate_markdown(summary: dict, paper: dict) -> Path | None:

@@ -33,8 +33,9 @@
 | `gap-explorer` | PDF 1편 → Limitations/Future Research 갭 추출 | `/find-gaps` (1단계) |
 | `gap-synthesizer` | 갭분석.md 여러 개 → 공통 패턴 군집화 | `/find-gaps` (2단계) |
 | `gap-strategist` | gap landscape → 박사논문(WM)이 메우는 갭 매핑 | `/find-gaps` (3단계) |
-| `pdf-summarizer` | PDF 1편 → Obsidian 요약 MD 생성 | `/summarize-pdf` |
+| `pdf-summarizer` | (사용 중지) `/summarize-pdf`는 Python 요약기 `run.py pdf --single`을 호출. 전문 입력 + 인용 자동 대조 | `/summarize-pdf` |
 | `lit-searcher` | vault *_요약.md Grep → 키워드 문헌 탐색·합성 | `/search-lit` |
+| `lit-review-writer` | Ⅱ.이론적 배경 절 1개 → 근거표 + 국문 초안 (vault 요약 근거만) | `/write-lit-review` |
 | `citation-checker` | APA 7판 인용 형식 검사 (스크립트 + 정리) | `/check-citations` |
 | `draft-reviewer` | 초안 섹션 5축 검토 (이론·인용·어조·구조·투고본 일치) | `/review-draft` |
 | `coach-writing` | 논리 전개 방식 분석 → 글쓰기 코칭 | `/coach-writing` |
@@ -66,6 +67,7 @@ peer-reviewer 실행 전, 관련 vault 자료(gap-explorer/lit-searcher 산출�
 | PDF 요약 | `/summarize-pdf` |
 | 연구 갭 찾기, gap 분석 | `/find-gaps` |
 | 관련 논문 찾기, vault 문헌 탐색 | `/search-lit` |
+| 이론적 배경(문헌고찰) 절 초안 쓰기 | `/write-lit-review` |
 | APA 인용 형식 검사 | `/check-citations` |
 | 초안 섹션 검토 | `/review-draft` |
 | 논리 전개 방식 코칭 | `/coach-writing` |
@@ -83,6 +85,7 @@ peer-reviewer 실행 전, 관련 vault 자료(gap-explorer/lit-searcher 산출�
 | `/find-gaps [폴더]` | 폴더 생략 시 `phd/` | `*_갭분석.md` → `gap_landscape_*.md` → `gap_strategy_*.md` |
 | `/summarize-pdf "경로"` | PDF 절대경로 | `*_요약.md` (PDF와 같은 폴더) |
 | `/search-lit "키워드"` | 검색어 | 인라인 합성 답변 (파일 저장 없음) |
+| `/write-lit-review "절" [요약 경로들]` | Ⅱ장 절 번호/이름 | `draft/Ⅱ-n_절이름_초안_YYYYMMDD.md` (본문+근거표) |
 | `/check-citations "경로"` | MD 파일 또는 폴더 | 심각도별 오류 목록 + 수정안 |
 | `/review-draft "경로" [섹션]` | 초안 MD + 섹션명 | `*_review_YYYYMMDD.md` |
 | `/coach-writing --analyze\|--multi\|--revise` | 모드별 인자 | `*_writing_analysis.md` / `multi_coaching_*.md` / `revise_output.md` |

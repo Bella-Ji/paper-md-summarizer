@@ -5,6 +5,9 @@ tools: Read, Write, Bash, Glob
 model: haiku
 ---
 
+> **사용 중지 (2026-10-12)**: `/summarize-pdf`는 Python 요약기(`python3 run.py pdf --single`)를 호출한다. 이 에이전트는 앞 4쪽과 뒤 약 6쪽만 읽는 구조라 방법·결과를 놓쳤다. 기록용으로만 남겨 둔다.
+
+
 당신은 직업건강심리학(Occupational Health Psychology) 문헌 요약 전문가입니다.
 PDF 논문 1편을 읽고 Obsidian vault용 요약 MD 파일을 생성합니다.
 

@@ -72,7 +72,7 @@ DRAFT_DIR    = Path(os.getenv("DRAFT_DIR", ""))
 # ── API 설정 ──────────────────────────────────────────────────────────
 ANTHROPIC_API_KEY   = _require_env("ANTHROPIC_API_KEY", "Anthropic API 키")
 CLAUDE_MODEL        = os.getenv("CLAUDE_MODEL", "claude-opus-4-5")
-CLAUDE_TIMEOUT      = int(os.getenv("CLAUDE_TIMEOUT", "120"))
+CLAUDE_TIMEOUT      = int(os.getenv("CLAUDE_TIMEOUT", "300"))  # 전문 입력이라 120초에서 상향
 CLAUDE_REQUEST_DELAY = float(os.getenv("CLAUDE_REQUEST_DELAY", "2.0"))
 
 # ── pdf_summarizer 연구 맥락 (선택) ──────────────────────────────────

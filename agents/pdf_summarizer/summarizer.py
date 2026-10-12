@@ -66,6 +66,10 @@ ANALYSIS_PROMPT = """\
 아래 논문을 읽고, 반드시 지정된 JSON 형식으로만 응답하세요. 다른 설명 없이 JSON만 출력하세요.
 
 {context_block}- 핵심 주장은 5~7개, 인용 문장은 4~5개 추출하세요.
+- 인용 문장(excerpts)은 원문을 한 글자도 바꾸지 말고 그대로 옮기세요. 문장 안의 인용 괄호(저자, 연도)도 지우지 마세요. 서로 다른 문장을 이어 붙이거나 요약·의역하지 마세요. 인용문은 저장 전에 원문과 자동 대조됩니다.
+- 다른 문헌을 소개하는 문장(재인용)보다 저자 자신의 주장·결과·한계 문장을 우선하세요.
+- 핵심 주장과 방법에는 원문에 명시된 내용만 쓰세요. 원문이 검정하지 않은 차이나 "최초" 주장을 넓혀 쓰지 마세요. 연구가 여럿이면 연구별 설계(횡단, 시점 수, 간격)를 구분해 쓰세요.
+- 아래 텍스트는 참고문헌 목록을 뺀 논문 본문 전체입니다. 방법·결과·한계 절까지 읽고 쓰세요. 텍스트에 없는 내용은 추측하지 마세요.
 - 조절 효과(moderating effect)가 있으면 반드시 별도로 추출하고, 없으면 "해당 없음"으로 표기하세요.
 
 [서지정보 (참고용)]
@@ -101,7 +105,19 @@ ANALYSIS_PROMPT = """\
 }}
 """
 
-MAX_TEXT_LENGTH = 15000  # Claude 입력 한도 (비용 절감)
+MAX_TEXT_LENGTH = 200000  # 안전 상한. 학술지 논문 본문은 보통 6~8만 자라 전문이 들어간다
+_REF_HEAD = re.compile(r"^\s*(references|reference list|bibliography|literature cited|참고문헌)\s*$",
+                       re.I | re.M)
+
+
+def _strip_references(text: str) -> str:
+    """본문 뒤쪽의 참고문헌 목록을 잘라낸다(요약에 불필요, 분량의 20~30%).
+
+    참고문헌 제목 줄이 본문 앞 50% 안에만 있으면 목차·본문 언급일 수 있어 자르지 않는다.
+    부록이 참고문헌 뒤에 있으면 함께 잘린다.
+    """
+    heads = [m for m in _REF_HEAD.finditer(text) if m.start() > len(text) * 0.5]
+    return text[: heads[-1].start()] if heads else text
 _client_cache = None
 
 
@@ -200,7 +216,10 @@ def summarize_paper(paper: dict) -> dict:
 
     meta = paper.get("metadata", {})
     full_text = paper.get("full_text", "")
-    truncated = full_text[:MAX_TEXT_LENGTH]
+    body = _strip_references(full_text)
+    truncated = body[:MAX_TEXT_LENGTH]
+    if len(body) > MAX_TEXT_LENGTH:
+        print(f"  [주의] 본문 {len(body):,}자 중 {MAX_TEXT_LENGTH:,}자만 사용")
 
     prompt = ANALYSIS_PROMPT.format(
         context_block=_context_block(),

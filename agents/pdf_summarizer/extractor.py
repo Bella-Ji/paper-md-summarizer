@@ -22,9 +22,8 @@ def extract_one(pdf_path: Path) -> dict:
     meta = doc.metadata or {}
 
     pages = min(doc.page_count, MAX_PAGES)
-    full_text = ""
-    for i in range(pages):
-        full_text += doc[i].get_text()
+    page_texts = [doc[i].get_text() for i in range(pages)]
+    full_text = "".join(page_texts)
 
     doc.close()
 
@@ -57,6 +56,7 @@ def extract_one(pdf_path: Path) -> dict:
         "year_from_meta": year,
         "page_count": doc.page_count if not doc.is_closed else pages,
         "full_text": full_text,
+        "page_texts": page_texts,  # 인용문 자동 대조용 (quote_check.py)
         "abstract": abstract,
     }
 
@@ -77,8 +77,8 @@ def _extract_abstract(text: str) -> str:
 
 
 def is_thesis(paper: dict) -> bool:
-    """학위논문 여부 판별 — 50페이지 이상이거나 학위 관련 키워드 포함."""
-    if paper.get("page_count", 0) >= 50:
+    """학위논문 여부 판별 — 70페이지 이상이거나 학위 관련 키워드 포함."""
+    if paper.get("page_count", 0) >= 70:
         return True
     keywords = ("학위", "석사", "박사", "thesis", "dissertation")
     check = " ".join([
